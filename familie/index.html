@@ -141,17 +141,19 @@ w("P","sie (oni) → ihr","","","jejich","Das ist ihr Haus.","To je jejich dům.
 w("P","Sie → Ihr","","","Váš (vykání)","Ist das Ihr Hund?","Je to Váš pes?","Ihr")
 ];
 W.forEach((x,i)=>x.id=i);
-const GROUPS={L:"Str. 32–34 vlevo",R:"Str. 34 vpravo",P:"mein / dein …"};
+const GROUPS={L:"Slovíčka str. 32–34",P:"mein / dein …"};
+const ACT=W.filter(x=>x.g!=="R"); // pravý sloupec se zatím neučí (Kiki 2026-12-03)
 const STICK=["🐶","🍣","💜","🐩","🍙","🦄","🐕","🍱","🌸","🦮","🍡","🎀","🐾","🐼","🌈","🐕‍🦺","⭐","🦊","🍓","👑"];
 const KEY="familie-zuhause-v1";
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S)S={pts:0,known:[],groups:["L","R","P"]};
+if(!S)S={pts:0,known:[],groups:["L","P"]};
+S.groups=S.groups.filter(g=>g in GROUPS);if(!S.groups.length)S.groups=["L","P"];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=s=>document.getElementById(s);
 const app=$("app");
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
-function pool(){const p=W.filter(x=>S.groups.includes(x.g));return p.length?p:W}
+function pool(){const p=W.filter(x=>S.groups.includes(x.g));return p.length?p:ACT}
 function art(x){if(x.a==="pl")return '<span class="pl">die</span> ';return x.a?`<span class="${x.a}">${x.a}</span> `:""}
 function lab(x){return art(x)+x.d}
 function plur(x){if(x.a==="pl")return "jen množné číslo";if(x.a&&x.p)return "množné č.: "+x.p;if(!x.a&&x.p)return x.p;return ""}
@@ -168,7 +170,7 @@ function home(){
   const st=Math.min(Math.floor(S.pts/10),STICK.length);
   app.innerHTML=`<div class="top"><h1>🏠 Bei uns zu Hause</h1><span class="badge" id="pts">⭐ ${S.pts}</span></div>
   <div class="box" style="padding:12px 14px"><b>Co chceš procvičit?</b><div class="chips">${Object.keys(GROUPS).map(g=>`<button class="chip ${S.groups.includes(g)?"on":""}" onclick="tog('${g}')">${GROUPS[g]}</button>`).join("")}</div>
-  <div style="font-size:14px;color:#7a6f92">Umíš ${S.known.length} z ${W.length} kartiček · nálepek ${st} / ${STICK.length} · každých 10 ⭐ = nová nálepka</div></div>
+  <div style="font-size:14px;color:#7a6f92">Umíš ${ACT.filter(x=>S.known.includes(x.id)).length} z ${ACT.length} kartiček · nálepek ${st} / ${STICK.length} · každých 10 ⭐ = nová nálepka</div></div>
   <div class="grid">
    <button class="tile" onclick="cards()"><span class="e">🃏</span><b>Kartičky</b><small>otoč, poslechni, umím?</small></button>
    <button class="tile" onclick="quiz()"><span class="e">🎯</span><b>Kvíz</b><small>10 otázek, sbírej ohně</small></button>
@@ -215,7 +217,7 @@ function nextQ(){
   if(Q.n>=10)return endGame("🎯 Kvíz",Q.ok,10,Q.best,"quiz()");
   const p=pool(),x=pick(p),toCz=Math.random()<.5;
   const show=y=>toCz?y.c:lab(y);
-  let others=shuf(W.filter(y=>y.id!==x.id&&show(y)!==show(x)&&(y.g===x.g)));
+  let others=shuf(ACT.filter(y=>y.id!==x.id&&show(y)!==show(x)&&(y.g===x.g)));
   const seen=new Set([show(x)]),opts=[x];
   for(const y of others){if(opts.length>=4)break;if(!seen.has(show(y))){seen.add(show(y));opts.push(y)}}
   Q.cur=x;Q.lock=false;
@@ -267,7 +269,7 @@ function flipM(i){
 
 // ---------- DER DIE DAS ----------
 let A;
-function artGame(){A={n:0,ok:0,streak:0,best:0,list:shuf((()=>{const p=pool().filter(x=>["der","die","das"].includes(x.a));return p.length>=5?p:W.filter(x=>["der","die","das"].includes(x.a))})())};nextA()}
+function artGame(){A={n:0,ok:0,streak:0,best:0,list:shuf((()=>{const p=pool().filter(x=>["der","die","das"].includes(x.a));return p.length>=5?p:ACT.filter(x=>["der","die","das"].includes(x.a))})())};nextA()}
 function nextA(){
   if(A.n>=12)return endGame("🎨 der · die · das",A.ok,12,A.best,"artGame()");
   const x=A.list[A.n%A.list.length];A.cur=x;A.lock=false;
@@ -275,7 +277,7 @@ function nextA(){
   <div class="box center"><div class="sub">Který člen? (${x.c})</div><div class="q" id="aw" style="font-size:34px;margin:18px 0">${x.d}</div>
   <div class="art3"><button style="background:var(--der)" onclick="ansA('der')">der</button><button style="background:var(--die)" onclick="ansA('die')">die</button><button style="background:var(--das)" onclick="ansA('das')">das</button></div>
   <div class="fire" id="fb" style="margin-top:12px">${fireTxt(A.streak)}</div></div>
-  <div class="note">💡 Tip: ženy jsou skoro vždy <b class="die">die</b> (die Oma, die Tante), muži <b class="der">der</b> (der Opa, der Onkel). Ale pozor: <b class="das">das</b> Einzelkind!</div>`;
+  <div class="note">💡 Tip: ženy jsou skoro vždy <b class="die">die</b> (die Cousine, die Ehefrau), muži <b class="der">der</b> (der Bruder, der Ehemann). Ale pozor: <b class="das">das</b> Einzelkind!</div>`;
 }
 function ansA(a){
   if(A.lock)return;A.lock=true;A.n++;const x=A.cur;
@@ -287,8 +289,8 @@ function ansA(a){
 
 // ---------- PSÍ RODINA ----------
 const DOGS={Rex:["🐕","m"],Bella:["🐩","f"],Max:["🐶","m"],Luna:["🐕","f"],Kira:["🦮","f"],Bruno:["🐕‍🦺","m"],Bello:["🐶","m"],Fifi:["🐩","f"],Struppi:["🦮","m"],Lilli:["🐕","f"]};
-const REL=[["Rex","der Opa","Bello"],["Bella","die Oma","Bello"],["Max","der Vater","Bello"],["Luna","die Mutter","Fifi"],["Kira","die Tante","Bello"],["Bruno","der Onkel","Fifi"],["Struppi","der Cousin","Bello"],["Lilli","die Cousine","Fifi"],["Fifi","die Schwester","Bello"],["Bello","der Bruder","Fifi"],["Luna","die Ehefrau","Max"],["Max","der Ehemann","Luna"],["Fifi","die Tochter","Max"],["Lilli","die Tochter","Kira"],["Lilli","die Schwester","Struppi"],["Bella","die Oma","Lilli"],["Rex","der Opa","Struppi"],["Kira","die Ehefrau","Bruno"],["Max und Luna","die Eltern","Bello"],["Bello und Fifi","Geschwister","Struppi und Lilli"]];
-const RW=["der Opa","die Oma","der Vater","die Mutter","die Tante","der Onkel","der Cousin","die Cousine","die Schwester","der Bruder","die Ehefrau","der Ehemann","die Tochter","die Eltern"];
+const REL=[["Max","der Vater","Bello"],["Luna","die Mutter","Fifi"],["Struppi","der Cousin","Bello"],["Lilli","die Cousine","Fifi"],["Bello","der Bruder","Fifi"],["Struppi","der Bruder","Lilli"],["Luna","die Ehefrau","Max"],["Max","der Ehemann","Luna"],["Kira","die Ehefrau","Bruno"],["Bruno","der Ehemann","Kira"],["Lilli","die Cousine","Bello"],["Struppi","der Cousin","Fifi"],["Max und Luna","die Eltern","Bello"],["Kira und Bruno","die Eltern","Lilli"],["Bello und Fifi","Geschwister","Struppi und Lilli"]];
+const RW=["der Vater","die Mutter","der Cousin","die Cousine","der Bruder","die Ehefrau","der Ehemann","die Eltern"];
 let F;
 function dog(n){const d=DOGS[n];return `<div class="dog ${d[1]==="m"?"boy":"girl"}"><span>${d[0]}</span>${n}</div>`}
 function treeHtml(){return `<div class="tree">
@@ -327,7 +329,7 @@ function ansF(b){
 
 // ---------- MEIN / MEINE ----------
 const PERS=[["ich","👧","mein","já"],["du","🫵","dein","ty"],["er","👦","sein","on"],["sie","👩","ihr","ona"],["es","👶","sein","ono (dítě)"],["wir","👨‍👩‍👧","unser","my"],["ihr","👯","euer","vy (kamarádi)"],["sie","👥","ihr","oni"],["Sie","🎩","Ihr","Vy (vykání)"]];
-const NOUNS=[["Hund","m","🐶"],["Katze","f","🐱"],["Haus","n","🏠"],["Garten","m","🌳"],["Familie","f","👨‍👩‍👧"],["Kater","m","🐈"],["Oma","f","👵"],["Opa","m","👴"],["Tante","f","👩‍🦰"],["Onkel","m","🧔"],["Schwester","f","👧"],["Bruder","m","👦"],["Haustier","n","🐹"],["Eltern","p","👫"],["Sushi","n","🍣"]];
+const NOUNS=[["Hund","m","🐶"],["Katze","f","🐱"],["Garten","m","🌳"],["Familie","f","👨‍👩‍👧"],["Haustier","n","🐹"],["Bruder","m","👦"],["Cousin","m","🧑"],["Cousine","f","👧"],["Eltern","p","👫"],["Geschwister","p","👧👦"],["Geburtstagsparty","f","🎂"],["Fest","n","🎉"],["Sushi","n","🍣"]];
 const fem=b=>b==="euer"?"eure":b+"e";
 let P;
 function poss(){P={n:0,ok:0,streak:0,best:0};nextP()}
@@ -395,7 +397,7 @@ function album(){
   app.innerHTML=hdr("🏆 Album")+`<div class="box center"><div class="sub">Máš ${n} z ${STICK.length} nálepek. ${n<STICK.length?`Do další ti chybí ${10-S.pts%10} ⭐.`:"Máš všechno! 👑"}</div>
   <div class="album">${STICK.map((s,i)=>`<div class="${i<n?"":"lock"}">${s}</div>`).join("")}</div></div>
   <div class="box"><b>Jak sbírat ⭐</b><p style="margin:6px 0 0">Každá správná odpověď = 1 ⭐. Kartička „Umím“ = 1 ⭐. Člen der/die/das v „Napiš to“ = bonus ⭐. Každých 10 ⭐ = nová nálepka.</p></div>
-  <button class="btn soft" style="width:100%" onclick="if(confirm('Opravdu smazat všechny body, nálepky a naučené kartičky?')){S={pts:0,known:[],groups:['L','R','P']};save();home()}">🗑️ Začít úplně od nuly</button>`;
+  <button class="btn soft" style="width:100%" onclick="if(confirm('Opravdu smazat všechny body, nálepky a naučené kartičky?')){S={pts:0,known:[],groups:['L','P']};save();home()}">🗑️ Začít úplně od nuly</button>`;
 }
 if("speechSynthesis" in window)speechSynthesis.getVoices();
 home();
