@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bei uns zu Hause 💜</title>
+<style>
+:root{--lila:#7b4fd6;--lila2:#b79cf2;--lila3:#f1eafe;--ink:#2a2140;--der:#2f6fdb;--die:#d9435b;--das:#2e9e5b;--pl:#e07b1a;--ok:#2e9e5b;--bad:#d9435b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:linear-gradient(160deg,#f6f0ff,#e9defd 60%,#fde9f3);color:var(--ink);min-height:100vh}
+#app{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.top h1{font-size:22px;margin:0}
+.badge{background:#fff;border-radius:20px;padding:6px 12px;font-weight:700;box-shadow:0 2px 6px #7b4fd622;white-space:nowrap}
+.back{background:#fff;border:0;border-radius:14px;padding:8px 14px;font-size:16px;font-weight:700;color:var(--lila);box-shadow:0 2px 6px #7b4fd622;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chip{border:2px solid var(--lila2);background:#fff;border-radius:20px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--lila);border-color:var(--lila);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#fff;border:0;border-radius:20px;padding:18px 10px;text-align:center;box-shadow:0 4px 14px #7b4fd622;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .1s}
+.tile:active{transform:scale(.96)}
+.tile .e{font-size:38px;display:block}
+.tile b{font-size:17px;display:block;margin-top:4px}
+.tile small{color:#7a6f92;font-size:12.5px}
+.box{background:#fff;border-radius:22px;padding:18px;box-shadow:0 4px 14px #7b4fd622;margin-bottom:12px}
+.card{perspective:1000px;height:260px;cursor:pointer;margin-bottom:14px}
+.inner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;background:#fff;box-shadow:0 6px 18px #7b4fd633}
+.face.b{transform:rotateY(180deg);background:var(--lila3)}
+.big{font-size:32px;font-weight:800;line-height:1.2}
+.pl-line{color:#7a6f92;margin-top:6px;font-size:16px}
+.ex{margin-top:12px;font-size:15px;color:#4b4065;font-style:italic}
+.hint{color:#9a90ad;font-size:13px;margin-top:10px}
+.der{color:var(--der)}.die{color:var(--die)}.das{color:var(--das)}.pl{color:var(--pl)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1;border:0;border-radius:16px;padding:14px 10px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--lila);color:#fff;min-width:110px}
+.btn.soft{background:#fff;color:var(--lila);border:2px solid var(--lila2)}
+.btn.g{background:var(--ok)}.btn.r{background:var(--bad)}
+.btn:active{transform:scale(.97)}
+.opt{display:block;width:100%;margin:8px 0;padding:14px;border-radius:16px;border:2px solid var(--lila2);background:#fff;font-size:18px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center}
+.opt.ok{background:#dff5e7;border-color:var(--ok)}
+.opt.no{background:#fde2e7;border-color:var(--bad)}
+.q{font-size:24px;font-weight:800;text-align:center;margin:6px 0 4px}
+.sub{text-align:center;color:#7a6f92;margin-bottom:8px}
+.bar{height:10px;background:#e6dcfa;border-radius:10px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lila),#e47fd0);transition:width .3s}
+.fire{text-align:center;font-weight:700;color:var(--lila);min-height:22px}
+.say{border:0;background:var(--lila3);border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m{height:86px;border-radius:16px;background:linear-gradient(135deg,var(--lila),#e47fd0);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;cursor:pointer;padding:6px;user-select:none}
+.m.open{background:#fff;color:var(--ink);border:2px solid var(--lila2)}
+.m.done{background:#dff5e7;color:#1f6b3e;border:2px solid var(--ok);cursor:default}
+.art3{display:flex;gap:10px}
+.art3 button{flex:1;border:0;border-radius:18px;padding:20px 0;font-size:24px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit}
+.tree{display:flex;flex-direction:column;gap:8px;align-items:center}
+.gen{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.couple{display:flex;align-items:center;gap:4px;background:var(--lila3);border-radius:18px;padding:6px 8px}
+.dog{background:#fff;border-radius:12px;padding:4px 5px;text-align:center;min-width:50px;font-size:12px;font-weight:700}
+.dog span{font-size:22px;display:block}
+.dog.boy{border:2px solid #9cc0f5}.dog.girl{border:2px solid #f5a3c0}
+.kids{display:flex;gap:6px;background:#fff7e6;border-radius:18px;padding:6px 8px}
+.inp{width:100%;font-size:22px;padding:12px;border-radius:14px;border:2px solid var(--lila2);font-family:inherit;text-align:center;margin:8px 0}
+.keys{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.keys button{border:0;background:var(--lila3);border-radius:12px;font-size:20px;width:48px;height:44px;cursor:pointer;font-family:inherit}
+.album{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;font-size:34px;text-align:center}
+.album div{background:#fff;border-radius:14px;padding:8px 0;box-shadow:0 2px 6px #7b4fd622}
+.album .lock{filter:grayscale(1);opacity:.25}
+.pop{position:fixed;inset:0;background:#2a214099;display:flex;align-items:center;justify-content:center;z-index:9;animation:fade .2s}
+.pop div{background:#fff;border-radius:28px;padding:26px 30px;text-align:center;font-size:20px;font-weight:800;animation:boing .5s}
+.pop span{font-size:90px;display:block}
+@keyframes boing{0%{transform:scale(.3)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0}}
+.note{font-size:14px;color:#4b4065;background:var(--lila3);border-radius:14px;padding:10px 12px;margin-top:10px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------- SLOVÍČKA (Begegnungen, kap. 3 Bei uns zu Hause, str. 42) ----------
+// g: L = strana 32–34 levý sloupec, R = strana 34 pravý sloupec, P = přivlastňovací zájmena
+function w(g,d,a,p,c,ex,exc,t){return {g,d,a,p,c,ex:ex||"",exc:exc||"",t:t||d}}
+const W=[
+w("L","Geburtstagsparty","die","-s","narozeninová oslava"),
+w("L","Haustier","das","-e","domácí zvíře"),
+w("L","Aktivität","die","-en","aktivita"),
+w("L","Stammbaum","der","Stammbäume","rodokmen"),
+w("L","Bruder","der","Brüder","bratr"),
+w("L","Cousin","der","-s","bratranec"),
+w("L","Cousine","die","-n","sestřenice"),
+w("L","Ehefrau","die","-en","manželka"),
+w("L","Ehemann","der","Ehemänner","manžel"),
+w("L","Einzelkind","das","-er","jedináček"),
+w("L","Eltern","pl","","rodiče"),
+w("L","Familie","die","-n","rodina"),
+w("L","feiern","","er feiert","slavit, oslavovat"),
+w("L","Fest","das","-e","oslava, slavnost"),
+w("L","Garten","der","Gärten","zahrada"),
+w("L","gehören","","er gehört","patřit"),
+w("L","gehören zu","","","patřit k","Er gehört zur Familie.","(On) patří k rodině."),
+w("L","geschieden","","","rozvedený","Meine Eltern sind geschieden.","Moji rodiče jsou rozvedení."),
+w("L","Geschwister","pl","","sourozenci"),
+w("L","gleich","","","stejný"),
+w("L","groß","","","velký"),
+w("L","haben","","er hat","mít","Unser Haus hat einen großen Garten.","Náš dům má velkou zahradu."),
+w("R","Haus","das","Häuser","dům"),
+w("R","hier","","","zde, tady"),
+w("R","Hund","der","-e","pes"),
+w("R","ihr, ihre, ihr","","","její",0,0,"ihr"),
+w("R","Iran","der","","Írán"),
+w("R","Job","der","-s","(pracovní) místo, zaměstnání"),
+w("R","Kater","der","-","kocour"),
+w("R","lange","","","dlouho"),
+w("R","manchmal","","","někdy, občas"),
+w("R","mehr","","","více, již","Ich bin kein Einzelkind mehr.","Už nejsem jedináček."),
+w("R","nämlich","","","totiž"),
+w("R","natürlich","","","samozřejmě"),
+w("R","neu","","","nový"),
+w("R","Oma","die","-s","babička"),
+w("R","Onkel","der","-","strýc"),
+w("R","Opa","der","-s","dědeček"),
+w("R","Patchworkfamilie","die","-n","patchworková rodina"),
+w("R","Persisch","","","perština, persky"),
+w("R","Person","die","-en","osoba"),
+w("R","Schwester","die","-n","sestra"),
+w("R","sehen","","er sieht","vidět","Wir sehen sie manchmal in den Ferien.","Vídáme je občas o prázdninách."),
+w("R","Stiefmutter","die","Stiefmütter","nevlastní matka"),
+w("R","Stiefschwester","die","-n","nevlastní sestra"),
+w("R","Tante","die","-n","teta"),
+w("R","Tochter","die","Töchter","dcera"),
+w("R","tot","","","mrtvý","Er ist leider schon tot.","(On) je již bohužel mrtvý."),
+w("P","ich → mein","","","můj","Das ist mein Hund.","To je můj pes.","mein"),
+w("P","du → dein","","","tvůj","Ist das dein Haus?","Je to tvůj dům?","dein"),
+w("P","er → sein","","","jeho (on)","Das ist sein Bruder.","To je jeho bratr.","sein"),
+w("P","sie (ona) → ihr","","","její","Das ist ihr Kater.","To je její kocour.","ihr"),
+w("P","es → sein","","","jeho (ono)","Das Kind und sein Hund.","Dítě a jeho pes.","sein"),
+w("P","wir → unser","","","náš","Das ist unser Garten.","To je naše zahrada.","unser"),
+w("P","ihr → euer","","","váš (vy, kamarádi)","Wie heißt euer Vater?","Jak se jmenuje váš táta?","euer"),
+w("P","sie (oni) → ihr","","","jejich","Das ist ihr Haus.","To je jejich dům.","ihr"),
+w("P","Sie → Ihr","","","Váš (vykání)","Ist das Ihr Hund?","Je to Váš pes?","Ihr")
+];
+W.forEach((x,i)=>x.id=i);
+const GROUPS={L:"Str. 32–34 vlevo",R:"Str. 34 vpravo",P:"mein / dein …"};
+const STICK=["🐶","🍣","💜","🐩","🍙","🦄","🐕","🍱","🌸","🦮","🍡","🎀","🐾","🐼","🌈","🐕‍🦺","⭐","🦊","🍓","👑"];
+const KEY="familie-zuhause-v1";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S={pts:0,known:[],groups:["L","R","P"]};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.getElementById(s);
+const app=$("app");
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+function pool(){const p=W.filter(x=>S.groups.includes(x.g));return p.length?p:W}
+function art(x){if(x.a==="pl")return '<span class="pl">die</span> ';return x.a?`<span class="${x.a}">${x.a}</span> `:""}
+function lab(x){return art(x)+x.d}
+function plur(x){if(x.a==="pl")return "jen množné číslo";if(x.a&&x.p)return "množné č.: "+x.p;if(!x.a&&x.p)return x.p;return ""}
+function plain(x){return (x.a==="pl"?"die ":x.a?x.a+" ":"")+x.d}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace("→",",").replace(/\(.*?\)/g,""));u.lang="de-DE";u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("de"));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function point(){const b=Math.floor(S.pts/10);S.pts++;save();const n=Math.floor(S.pts/10);const bd=$("pts");if(bd)bd.textContent="⭐ "+S.pts;if(n>b&&n<=STICK.length)popup(STICK[n-1],"Nová nálepka!")}
+function popup(e,t){const d=document.createElement("div");d.className="pop";d.innerHTML=`<div><span>${e}</span>${t}</div>`;d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
+function hdr(t){return `<div class="top"><button class="back" onclick="home()">← Zpět</button><h1>${t}</h1><span class="badge" id="pts">⭐ ${S.pts}</span></div>`}
+const praise=["Super! 🎉","Genau! 💜","Toll! 🐶","Perfekt! ✨","Wunderbar! 🍣","Richtig! 🌸"];
+const fireTxt=s=>s>=3?`🔥 ${s} v řadě!`:"";
+
+// ---------- DOMŮ ----------
+function home(){
+  const st=Math.min(Math.floor(S.pts/10),STICK.length);
+  app.innerHTML=`<div class="top"><h1>🏠 Bei uns zu Hause</h1><span class="badge" id="pts">⭐ ${S.pts}</span></div>
+  <div class="box" style="padding:12px 14px"><b>Co chceš procvičit?</b><div class="chips">${Object.keys(GROUPS).map(g=>`<button class="chip ${S.groups.includes(g)?"on":""}" onclick="tog('${g}')">${GROUPS[g]}</button>`).join("")}</div>
+  <div style="font-size:14px;color:#7a6f92">Umíš ${S.known.length} z ${W.length} kartiček · nálepek ${st} / ${STICK.length} · každých 10 ⭐ = nová nálepka</div></div>
+  <div class="grid">
+   <button class="tile" onclick="cards()"><span class="e">🃏</span><b>Kartičky</b><small>otoč, poslechni, umím?</small></button>
+   <button class="tile" onclick="quiz()"><span class="e">🎯</span><b>Kvíz</b><small>10 otázek, sbírej ohně</small></button>
+   <button class="tile" onclick="memo()"><span class="e">🧠</span><b>Pexeso</b><small>najdi páry</small></button>
+   <button class="tile" onclick="artGame()"><span class="e">🎨</span><b>der · die · das</b><small>modrá, červená, zelená</small></button>
+   <button class="tile" onclick="family()"><span class="e">🐾</span><b>Psí rodina</b><small>kdo je kdo?</small></button>
+   <button class="tile" onclick="poss()"><span class="e">💜</span><b>mein / meine</b><small>čí je to?</small></button>
+   <button class="tile" onclick="typeGame()"><span class="e">✍️</span><b>Napiš to</b><small>jako diktát, ale lepší</small></button>
+   <button class="tile" onclick="album()"><span class="e">🏆</span><b>Album</b><small>tvoje nálepky</small></button>
+  </div>`;
+}
+function tog(g){if(S.groups.includes(g)){if(S.groups.length>1)S.groups=S.groups.filter(x=>x!==g)}else S.groups.push(g);save();home()}
+
+// ---------- KARTIČKY ----------
+let C;
+function cards(){C={deck:shuf(pool()),i:0,dir:"de",only:false};drawCard()}
+function drawCard(){
+  let deck=C.only?C.deck.filter(x=>!S.known.includes(x.id)):C.deck;
+  if(!deck.length){app.innerHTML=hdr("🃏 Kartičky")+`<div class="box center"><div style="font-size:70px">🏆</div><b>Všechno umíš!</b><p>V tomhle výběru nezbývá žádná neznámá kartička.</p><button class="btn" onclick="S.known=S.known.filter(id=>!pool().some(x=>x.id===id));save();cards()">Začít znovu</button></div>`;return}
+  if(C.i>=deck.length){C.i=0;C.deck=shuf(C.deck);deck=C.only?C.deck.filter(x=>!S.known.includes(x.id)):C.deck}
+  const x=deck[C.i];
+  const de=`<div class="big">${lab(x)}</div><div class="pl-line">${plur(x)}</div>`;
+  const cz=`<div class="big" style="color:var(--lila)">${x.c}</div>`;
+  const ex=x.ex?`<div class="ex">${x.ex}<br><span style="font-style:normal;color:#9a90ad">${x.exc}</span></div>`:"";
+  const front=C.dir==="de"?de:cz, back=(C.dir==="de"?cz:de)+ex;
+  app.innerHTML=hdr("🃏 Kartičky")+`
+  <div class="bar"><i style="width:${(C.i)/deck.length*100}%"></i></div>
+  <div class="sub">${C.i+1} / ${deck.length} ${S.known.includes(x.id)?"· 😎 už umíš":""}</div>
+  <div class="card" id="cd" onclick="this.classList.toggle('flip')"><div class="inner">
+   <div class="face">${front}<div class="hint">👆 klepni a otoč</div></div>
+   <div class="face b">${back}</div></div></div>
+  <div class="row" style="margin-bottom:10px"><button class="btn r" onclick="C.i++;drawCard()">😅 Ještě ne</button><button class="btn g" onclick="know(${x.id})">😎 Umím</button></div>
+  <div class="row"><button class="btn soft" onclick="speak('${plain(x).replace(/'/g,"")}')">🔊 Poslechni</button>
+  <button class="btn soft" onclick="C.dir=C.dir==='de'?'cz':'de';drawCard()">${C.dir==="de"?"🇨🇿 Začít česky":"🇩🇪 Začít německy"}</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn soft" onclick="C.only=!C.only;C.i=0;drawCard()">${C.only?"👀 Ukázat všechny":"🎯 Jen ty, co ještě neumím"}</button></div>
+  <div class="note">Barvy: <b class="der">der</b> = rod mužský · <b class="die">die</b> = rod ženský · <b class="das">das</b> = rod střední · <b class="pl">die</b> = jen množné číslo</div>`;
+}
+function know(id){if(!S.known.includes(id)){S.known.push(id);point()}save();C.i++;drawCard()}
+
+// ---------- KVÍZ ----------
+let Q;
+function quiz(){Q={n:0,ok:0,streak:0,best:0};nextQ()}
+function nextQ(){
+  if(Q.n>=10)return endGame("🎯 Kvíz",Q.ok,10,Q.best,"quiz()");
+  const p=pool(),x=pick(p),toCz=Math.random()<.5;
+  const show=y=>toCz?y.c:lab(y);
+  let others=shuf(W.filter(y=>y.id!==x.id&&show(y)!==show(x)&&(y.g===x.g)));
+  const seen=new Set([show(x)]),opts=[x];
+  for(const y of others){if(opts.length>=4)break;if(!seen.has(show(y))){seen.add(show(y));opts.push(y)}}
+  Q.cur=x;Q.lock=false;
+  app.innerHTML=hdr("🎯 Kvíz")+`<div class="bar"><i style="width:${Q.n*10}%"></i></div>
+  <div class="box"><div class="sub">${toCz?"Co to znamená?":"Jak se to řekne německy?"}</div>
+  <div class="q">${toCz?lab(x):x.c}</div>${toCz?`<div class="center"><button class="say" onclick="speak('${plain(x).replace(/'/g,"")}')">🔊</button></div>`:""}
+  ${shuf(opts).map(y=>`<button class="opt" data-ok="${y.id===x.id}" onclick="ans(this)">${show(y)}</button>`).join("")}
+  <div class="fire" id="fb">${fireTxt(Q.streak)}</div></div>`;
+}
+function ans(b){
+  if(Q.lock)return;Q.lock=true;Q.n++;
+  const ok=b.dataset.ok==="true";
+  document.querySelectorAll(".opt").forEach(o=>{if(o.dataset.ok==="true")o.classList.add("ok")});
+  if(ok){Q.ok++;Q.streak++;Q.best=Math.max(Q.best,Q.streak);point();$("fb").textContent=pick(praise)+" "+fireTxt(Q.streak)}
+  else{b.classList.add("no");Q.streak=0;$("fb").innerHTML="Nevadí 💜 správně je: <b>"+lab(Q.cur)+" = "+Q.cur.c+"</b>"}
+  speak(plain(Q.cur));
+  setTimeout(nextQ,ok?1000:2300);
+}
+function endGame(t,ok,all,best,again){
+  const s=ok>=all*.9?"🏆":ok>=all*.7?"🥈":ok>=all*.5?"🙂":"💪";
+  const msg=ok>=all*.9?"Wahnsinn! Jsi hvězda!":ok>=all*.7?"Moc dobré!":ok>=all*.5?"Dobrý začátek, ještě jednou?":"Zkus to znovu, příště to bude lepší!";
+  app.innerHTML=hdr(t)+`<div class="box center"><div style="font-size:80px">${s}</div><div class="q">${ok} / ${all}</div><p>${msg}</p>${best>=3?`<p>Nejdelší řada: 🔥 ${best}</p>`:""}
+  <div class="row"><button class="btn" onclick="${again}">Ještě jednou</button><button class="btn soft" onclick="home()">Domů</button></div></div>`;
+}
+
+// ---------- PEXESO ----------
+let M;
+function memo(){
+  let p=shuf(pool());const seen=new Set(),ch=[];
+  for(const x of p){if(ch.length>=6)break;if(!seen.has(x.c)){seen.add(x.c);ch.push(x)}}
+  const t=[];ch.forEach(x=>{t.push({id:x.id,txt:lab(x)});t.push({id:x.id,txt:x.c})});
+  M={t:shuf(t),open:[],done:[],moves:0,lock:false};drawMemo();
+}
+function drawMemo(){
+  app.innerHTML=hdr("🧠 Pexeso")+`<div class="sub">Najdi dvojice němčina – čeština · tahů: ${M.moves}</div>
+  <div class="mem">${M.t.map((c,i)=>{const d=M.done.includes(i),o=M.open.includes(i);return `<div class="m ${d?"done":o?"open":""}" onclick="flipM(${i})">${d||o?c.txt:"🐾"}</div>`}).join("")}</div>`;
+}
+function flipM(i){
+  if(M.lock||M.done.includes(i)||M.open.includes(i))return;
+  M.open.push(i);
+  const c=M.t[i];if(c.txt.indexOf("<")>=0)speak(plain(W[c.id]));
+  if(M.open.length===2){M.moves++;const[a,b]=M.open;
+    if(M.t[a].id===M.t[b].id){M.done.push(a,b);M.open=[];point();drawMemo();
+      if(M.done.length===M.t.length)setTimeout(()=>{app.innerHTML=hdr("🧠 Pexeso")+`<div class="box center"><div style="font-size:80px">${M.moves<=9?"🏆":"🎉"}</div><div class="q">Hotovo za ${M.moves} tahů!</div><p>${M.moves<=9?"To je rekord, wow!":"Zkusíš to na méně tahů?"}</p><div class="row"><button class="btn" onclick="memo()">Nová hra</button><button class="btn soft" onclick="home()">Domů</button></div></div>`},600);
+      return}
+    M.lock=true;drawMemo();setTimeout(()=>{M.open=[];M.lock=false;drawMemo()},1100);return}
+  drawMemo();
+}
+
+// ---------- DER DIE DAS ----------
+let A;
+function artGame(){A={n:0,ok:0,streak:0,best:0,list:shuf((()=>{const p=pool().filter(x=>["der","die","das"].includes(x.a));return p.length>=5?p:W.filter(x=>["der","die","das"].includes(x.a))})())};nextA()}
+function nextA(){
+  if(A.n>=12)return endGame("🎨 der · die · das",A.ok,12,A.best,"artGame()");
+  const x=A.list[A.n%A.list.length];A.cur=x;A.lock=false;
+  app.innerHTML=hdr("🎨 der · die · das")+`<div class="bar"><i style="width:${A.n/12*100}%"></i></div>
+  <div class="box center"><div class="sub">Který člen? (${x.c})</div><div class="q" id="aw" style="font-size:34px;margin:18px 0">${x.d}</div>
+  <div class="art3"><button style="background:var(--der)" onclick="ansA('der')">der</button><button style="background:var(--die)" onclick="ansA('die')">die</button><button style="background:var(--das)" onclick="ansA('das')">das</button></div>
+  <div class="fire" id="fb" style="margin-top:12px">${fireTxt(A.streak)}</div></div>
+  <div class="note">💡 Tip: ženy jsou skoro vždy <b class="die">die</b> (die Oma, die Tante), muži <b class="der">der</b> (der Opa, der Onkel). Ale pozor: <b class="das">das</b> Einzelkind!</div>`;
+}
+function ansA(a){
+  if(A.lock)return;A.lock=true;A.n++;const x=A.cur;
+  $("aw").innerHTML=lab(x);speak(plain(x));
+  if(a===x.a){A.ok++;A.streak++;A.best=Math.max(A.best,A.streak);point();$("fb").textContent=pick(praise)+" "+fireTxt(A.streak)}
+  else{A.streak=0;$("fb").innerHTML=`Ups, je to <b class="${x.a}">${x.a}</b> ${x.d}`}
+  setTimeout(nextA,a===x.a?900:2000);
+}
+
+// ---------- PSÍ RODINA ----------
+const DOGS={Rex:["🐕","m"],Bella:["🐩","f"],Max:["🐶","m"],Luna:["🐕","f"],Kira:["🦮","f"],Bruno:["🐕‍🦺","m"],Bello:["🐶","m"],Fifi:["🐩","f"],Struppi:["🦮","m"],Lilli:["🐕","f"]};
+const REL=[["Rex","der Opa","Bello"],["Bella","die Oma","Bello"],["Max","der Vater","Bello"],["Luna","die Mutter","Fifi"],["Kira","die Tante","Bello"],["Bruno","der Onkel","Fifi"],["Struppi","der Cousin","Bello"],["Lilli","die Cousine","Fifi"],["Fifi","die Schwester","Bello"],["Bello","der Bruder","Fifi"],["Luna","die Ehefrau","Max"],["Max","der Ehemann","Luna"],["Fifi","die Tochter","Max"],["Lilli","die Tochter","Kira"],["Lilli","die Schwester","Struppi"],["Bella","die Oma","Lilli"],["Rex","der Opa","Struppi"],["Kira","die Ehefrau","Bruno"],["Max und Luna","die Eltern","Bello"],["Bello und Fifi","Geschwister","Struppi und Lilli"]];
+const RW=["der Opa","die Oma","der Vater","die Mutter","die Tante","der Onkel","der Cousin","die Cousine","die Schwester","der Bruder","die Ehefrau","der Ehemann","die Tochter","die Eltern"];
+let F;
+function dog(n){const d=DOGS[n];return `<div class="dog ${d[1]==="m"?"boy":"girl"}"><span>${d[0]}</span>${n}</div>`}
+function treeHtml(){return `<div class="tree">
+ <div class="gen"><div class="couple">${dog("Rex")}💍${dog("Bella")}</div></div>
+ <div style="font-size:20px">⬇️</div>
+ <div class="gen"><div class="couple">${dog("Max")}💍${dog("Luna")}</div><div class="couple">${dog("Kira")}💍${dog("Bruno")}</div></div>
+ <div class="gen"><div class="kids">${dog("Bello")}${dog("Fifi")}</div><div class="kids">${dog("Struppi")}${dog("Lilli")}</div></div>
+</div><div class="note">Max a Kira jsou děti Rexe a Belly. Modrý rámeček = kluk ♂, růžový = holka ♀.</div>`}
+function family(){F={n:0,ok:0,streak:0,best:0,list:shuf(REL).slice(0,10)};nextF()}
+function nextF(){
+  if(F.n>=10)return endGame("🐾 Psí rodina",F.ok,10,F.best,"family()");
+  const r=F.list[F.n];F.cur=r;F.lock=false;
+  const pl=r[0].includes(" und ");
+  let opts;
+  if(r[1]==="Geschwister")opts=["Geschwister","Cousins","Eltern"];
+  else{opts=[r[1]];shuf(RW.filter(x=>x!==r[1]&&(pl?true:x!=="die Eltern"))).slice(0,3).forEach(x=>opts.push(x))}
+  const sent=r[1]==="Geschwister"?`${r[0]} sind die ___ von ${r[2]}?<br><small style="font-weight:400">(Pozor, chyták! 😉)</small>`:`${r[0]} ${pl?"sind":"ist"} ___ von ${r[2]}.`;
+  app.innerHTML=hdr("🐾 Psí rodina")+`<div class="box">${treeHtml()}</div>
+  <div class="box"><div class="bar"><i style="width:${F.n*10}%"></i></div><div class="q" style="font-size:21px">${sent}</div>
+  ${shuf(opts).map(o=>`<button class="opt" data-ok="${o===r[1]}" onclick="ansF(this)">${o}</button>`).join("")}
+  <div class="fire" id="fb">${fireTxt(F.streak)}</div></div>`;
+}
+function ansF(b){
+  if(F.lock)return;F.lock=true;F.n++;const r=F.cur;
+  if(r[1]==="Geschwister"){document.querySelectorAll(".opt").forEach(o=>{if(o.textContent==="Cousins")o.classList.add("ok")});
+    const ok=b.textContent==="Cousins";
+    if(ok){F.ok++;F.streak++;point();$("fb").textContent="Chytrá! 🦊 Jsou to bratranci a sestřenice (Cousins), ne sourozenci."}else{b.classList.add("no");F.streak=0;$("fb").textContent="Chyták! Jsou to bratranci a sestřenice = Cousins. 😉"}
+    return setTimeout(nextF,2600)}
+  document.querySelectorAll(".opt").forEach(o=>{if(o.dataset.ok==="true")o.classList.add("ok")});
+  const ok=b.dataset.ok==="true";
+  if(ok){F.ok++;F.streak++;F.best=Math.max(F.best,F.streak);point();$("fb").textContent=pick(praise)+" "+fireTxt(F.streak)}
+  else{b.classList.add("no");F.streak=0;$("fb").innerHTML=`Správně: <b>${r[0]} ${r[0].includes(" und ")?"sind":"ist"} ${r[1]} von ${r[2]}.</b>`}
+  speak(`${r[0]} ${r[0].includes(" und ")?"sind":"ist"} ${r[1]} von ${r[2]}`);
+  setTimeout(nextF,ok?1300:2600);
+}
+
+// ---------- MEIN / MEINE ----------
+const PERS=[["ich","👧","mein","já"],["du","🫵","dein","ty"],["er","👦","sein","on"],["sie","👩","ihr","ona"],["es","👶","sein","ono (dítě)"],["wir","👨‍👩‍👧","unser","my"],["ihr","👯","euer","vy (kamarádi)"],["sie","👥","ihr","oni"],["Sie","🎩","Ihr","Vy (vykání)"]];
+const NOUNS=[["Hund","m","🐶"],["Katze","f","🐱"],["Haus","n","🏠"],["Garten","m","🌳"],["Familie","f","👨‍👩‍👧"],["Kater","m","🐈"],["Oma","f","👵"],["Opa","m","👴"],["Tante","f","👩‍🦰"],["Onkel","m","🧔"],["Schwester","f","👧"],["Bruder","m","👦"],["Haustier","n","🐹"],["Eltern","p","👫"],["Sushi","n","🍣"]];
+const fem=b=>b==="euer"?"eure":b+"e";
+let P;
+function poss(){P={n:0,ok:0,streak:0,best:0};nextP()}
+function nextP(){
+  if(P.n>=12)return endGame("💜 mein / meine",P.ok,12,P.best,"poss()");
+  const pe=pick(PERS),no=pick(NOUNS);P.lock=false;
+  const e=no[1]==="f"||no[1]==="p";const right=e?fem(pe[2]):pe[2];
+  const set=new Set([right,e?pe[2]:fem(pe[2])]);
+  for(const o of shuf(PERS)){if(set.size>=4)break;set.add(e?fem(o[2]):o[2])}
+  P.cur={pe,no,right};
+  app.innerHTML=hdr("💜 mein / meine")+`<div class="bar"><i style="width:${P.n/12*100}%"></i></div>
+  <div class="box center"><div style="font-size:54px">${pe[1]} ➜ ${no[2]}</div>
+  <div class="sub"><b>${pe[0]}</b> (${pe[3]})</div>
+  <div class="q">${no[1]==="p"?"Das sind":"Das ist"} ___ ${no[0]}.</div>
+  ${shuf([...set]).map(o=>`<button class="opt" data-ok="${o===right}" onclick="ansP(this)">${o}</button>`).join("")}
+  <div class="fire" id="fb">${fireTxt(P.streak)}</div></div>
+  <div class="note">💡 Jako u <b>ein / eine</b>: <b class="der">der</b> Hund → mein Hund · <b class="das">das</b> Haus → mein Haus · <b class="die">die</b> Katze → mein<b>e</b> Katze · množné č. → mein<b>e</b> Eltern</div>`;
+}
+function ansP(b){
+  if(P.lock)return;P.lock=true;P.n++;const c=P.cur;
+  document.querySelectorAll(".opt").forEach(o=>{if(o.dataset.ok==="true")o.classList.add("ok")});
+  const ok=b.dataset.ok==="true";
+  const g={m:"der",f:"die",n:"das",p:"die (mn. č.)"}[c.no[1]];
+  if(ok){P.ok++;P.streak++;P.best=Math.max(P.best,P.streak);point();$("fb").textContent=pick(praise)+" "+fireTxt(P.streak)}
+  else{b.classList.add("no");P.streak=0;$("fb").innerHTML=`${c.pe[0]} → <b>${c.pe[2]}</b>; ${g} ${c.no[0]} → <b>${c.right} ${c.no[0]}</b>`}
+  speak(`${c.no[1]==="p"?"Das sind":"Das ist"} ${c.right} ${c.no[0]}`);
+  setTimeout(nextP,ok?1000:2600);
+}
+
+// ---------- NAPIŠ TO ----------
+let T;
+function typeGame(){T={n:0,ok:0,streak:0,best:0,list:shuf(pool()).slice(0,10)};nextT()}
+function nextT(){
+  if(T.n>=T.list.length)return endGame("✍️ Napiš to",T.ok,T.list.length,T.best,"typeGame()");
+  const x=T.list[T.n];T.cur=x;T.done=false;
+  app.innerHTML=hdr("✍️ Napiš to")+`<div class="bar"><i style="width:${T.n/T.list.length*100}%"></i></div>
+  <div class="box center"><div class="sub">Napiš německy${x.a?" (i se členem der/die/das, za to je bonus ⭐)":""}</div>
+  <div class="q" style="color:var(--lila)">${x.c}</div>
+  <input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkT()">
+  <div class="keys">${["ä","ö","ü","ß"].map(k=>`<button onclick="addK('${k}')">${k}</button>`).join("")}</div>
+  <div class="row"><button class="btn soft" onclick="speak('${plain(x).replace(/'/g,"")}')">🔊 Nápověda</button><button class="btn" id="tb" onclick="checkT()">Zkontrolovat</button></div>
+  <div class="fire" id="fb" style="margin-top:10px">${fireTxt(T.streak)}</div></div>`;
+  setTimeout(()=>$("ti")&&$("ti").focus(),50);
+}
+function addK(k){const i=$("ti");i.value+=k;i.focus()}
+function norm(s){return s.trim().replace(/\s+/g," ").toLowerCase()}
+function checkT(){
+  if(T.done){T.n++;return nextT()}
+  const x=T.cur,v=norm($("ti").value);if(!v)return;
+  const word=norm(x.t),arts=x.a==="pl"?["die"]:x.a?[x.a]:[];
+  let ok=false,bonus=false,ss=false,msg="";
+  const test=s=>{if(s===word)return true;if(s===word.replace(/ß/g,"ss")&&word.includes("ß")){ss=true;return true}return false};
+  if(test(v))ok=true;
+  else{const m=v.match(/^(der|die|das) (.+)$/);if(m&&test(m[2])){if(arts.includes(m[1])){ok=true;bonus=true}else msg=`Slovo máš dobře, ale člen je <b class="${x.a==="pl"?"pl":x.a}">${x.a==="pl"?"die":x.a}</b>.`}}
+  T.done=true;$("tb").textContent="Dál ➜";
+  if(ok){T.ok++;T.streak++;T.best=Math.max(T.best,T.streak);point();if(bonus)point();
+    $("fb").innerHTML=pick(praise)+(bonus?" +bonus ⭐ za člen!":"")+(ss?"<br>Pro příště: píše se s <b>ß</b> 😉":"")+(arts.length&&!bonus?`<br>Se členem: <b>${lab(x)}</b>`:"")}
+  else{T.streak=0;$("fb").innerHTML=(msg||"Skoro!")+` Správně: <b>${lab(x)}</b>`}
+  speak(plain(x));
+}
+
+// ---------- ALBUM ----------
+function album(){
+  const n=Math.min(Math.floor(S.pts/10),STICK.length);
+  app.innerHTML=hdr("🏆 Album")+`<div class="box center"><div class="sub">Máš ${n} z ${STICK.length} nálepek. ${n<STICK.length?`Do další ti chybí ${10-S.pts%10} ⭐.`:"Máš všechno! 👑"}</div>
+  <div class="album">${STICK.map((s,i)=>`<div class="${i<n?"":"lock"}">${s}</div>`).join("")}</div></div>
+  <div class="box"><b>Jak sbírat ⭐</b><p style="margin:6px 0 0">Každá správná odpověď = 1 ⭐. Kartička „Umím“ = 1 ⭐. Člen der/die/das v „Napiš to“ = bonus ⭐. Každých 10 ⭐ = nová nálepka.</p></div>
+  <button class="btn soft" style="width:100%" onclick="if(confirm('Opravdu smazat všechny body, nálepky a naučené kartičky?')){S={pts:0,known:[],groups:['L','R','P']};save();home()}">🗑️ Začít úplně od nuly</button>`;
+}
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+home();
+</script>
+</body>
+</html>
